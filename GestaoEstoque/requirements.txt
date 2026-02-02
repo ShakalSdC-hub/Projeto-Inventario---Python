@@ -1,0 +1,8 @@
+pandas
+openpyxl
+sqlmodel
+streamlit
+plotly
+fastapi
+uvicorn
+python-pptx

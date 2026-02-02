@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBRAC - Gestão de Estoque</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1>IBRAC</h1>
+            <h2>Gestão Estratégica de Estoque</h2>
+        </div>
+        <div class="user-info">
+            <span>Admin</span>
+        </div>
+    </header>
+
+    <!-- Navegação (Abas) -->
+    <nav class="tabs">
+        <button class="tab-btn active" onclick="openTab('executivo')">📊 Visão Executiva</button>
+        <button class="tab-btn" onclick="openTab('commodities')">🧱 Metais & Commodities</button>
+        <button class="tab-btn" onclick="openTab('analitico')">📋 Base Analítica</button>
+        <button class="tab-btn" onclick="openTab('simulador')">🎛️ Simulador (What-If)</button>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <div class="container-main">
+
+        <!-- Filtros Rápidos (Global) -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>🖍️ Filtros Rápidos</h3>
+                <button class="btn" onclick="limparFiltros()" style="padding: 5px 10px; font-size: 0.8rem;">Limpar Filtros</button>
+            </div>
+            <div class="card-body" style="display: flex; gap: 30px; flex-wrap: wrap;">
+                <!-- Filtro Filial -->
+                <div>
+                    <h4 style="margin-bottom: 5px;">Filial</h4>
+                    <select id="filtro-filial" class="filter-select" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 150px;">
+                        <option value="TODAS">Todas</option>
+                        <option value="SP">SP</option>
+                        <option value="MG">MG</option>
+                    </select>
+                </div>
+                
+                <!-- Filtro Classe -->
+                <div>
+                    <h4 style="margin-bottom: 5px;">Classe ABC</h4>
+                    <select id="filtro-classe" class="filter-select" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 150px;">
+                        <option value="TODAS">Todas</option>
+                        <option value="A">Classe A</option>
+                        <option value="B">Classe B</option>
+                        <option value="C">Classe C</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA 1: Executivo -->
+        <section id="executivo" class="tab-content active">
+            <!-- KPIs Macro -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h3>Valuation Total</h3>
+                    <h2 id="val-total">R$ 0,00</h2>
+                    <p id="total-itens">0 itens</p>
+                </div>
+                <div class="kpi-card">
+                    <h3>Custo Médio</h3>
+                    <h2 id="custo-medio">R$ 0,00</h2>
+                </div>
+                <!-- Gráfico de Evolução -->
+                 <div class="kpi-card" style="flex: 2; min-width: 300px;">
+                    <h3>📈 Evolução do Valuation</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-historico"></canvas>
+                    </div>
+                </div>
+                <div class="card kpi-card highlight">
+                    <h3>Cobre Disponível</h3>
+                    <p id="cobre-total-kpi" class="value">-- t</p>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <h3>Valuation por Classificação</h3>
+                    <div class="chart-box">
+                        <canvas id="chart-classificacao"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card">
+                    <h3>Comparativo Financeiro (SP vs MG)</h3>
+                    <div class="chart-box">
+                        <canvas id="chart-filiais"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 2: Commodities -->
+        <section id="commodities" class="tab-content">
+            <div class="kpi-grid">
+                <div class="card kpi-card copper-border">
+                    <h3>⚖️ Cobre Total</h3>
+                    <p id="cobre-detail" class="value text-copper">-- t</p>
+                </div>
+                <div class="card kpi-card">
+                    <h3>⚖️ Alumínio Total</h3>
+                    <p id="aluminio-detail" class="value text-blue">-- t</p>
+                </div>
+                <div class="card kpi-card">
+                    <h3>⚖️ PVC Total</h3>
+                    <p id="pvc-detail" class="value">-- t</p>
+                </div>
+            </div>
+
+            <div class="card chart-card full-width">
+                <h3>Top 15 Itens com Maior Volume de Cobre (kg)</h3>
+                <div class="chart-box" style="height: 500px;">
+                    <canvas id="chart-top-cobre"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 3: Analítico -->
+        <section id="analitico" class="tab-content">
+            <div class="card table-card">
+                <div class="table-header">
+                    <h3>Detalhamento de Itens</h3>
+                    <input type="text" id="search-input" placeholder="Buscar por código ou descrição..." onkeyup="filterTable()">
+                </div>
+                <div class="table-responsive">
+                    <table id="data-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descrição</th>
+                                <th>Filial</th>
+                                <th>Qtd.</th>
+                                <th>Custo Unit.</th>
+                                <th>Valuation</th>
+                                <th>Classe</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 4: Simulador -->
+        <section id="simulador" class="tab-content">
+            <!-- Card de Controles -->
+            <div class="card" style="margin-bottom: 20px; border-left: 5px solid #0056b3;">
+                <div class="card-header">
+                    <h3>🎛️ Controles do Cenário (What-If)</h3>
+                </div>
+                <div class="card-body" style="display: flex; gap: 40px; align-items: center;">
+                    <div style="flex: 1;">
+                        <label for="sliderCobre">Variação Cobre: <span id="valCobre">0%</span></label>
+                        <input type="range" id="sliderCobre" min="-50" max="50" value="0" style="width: 100%;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="sliderAluminio">Variação Alumínio: <span id="valAluminio">0%</span></label>
+                        <input type="range" id="sliderAluminio" min="-50" max="50" value="0" style="width: 100%;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Consolidado: Valor x Quantidade -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📊 Resultado Consolidado da Simulação</h3>
+                </div>
+                <div class="card-body" style="display: flex; gap: 40px; justify-content: space-around;">
+                    <!-- Valuation Globa (Base vs Simulado) -->
+                    <div style="text-align: center;">
+                        <h4 style="color: #666;">Valuation Total</h4>
+                        <div style="display: flex; gap: 20px; align-items: baseline;">
+                            <div>
+                                <small>Original</small>
+                                <h3 id="sim-val-original" style="color: #666;">R$ 0,00</h3>
+                            </div>
+                            <div style="font-size: 2rem;">→</div>
+                            <div>
+                                <small>Simulado</small>
+                                <h2 id="sim-val-novo" style="color: #0056b3;">R$ 0,00</h2>
+                            </div>
+                        </div>
+                        <p id="impactoValuation" style="font-weight: bold; margin-top: 5px;">R$ 0,00</p>
+                    </div>
+
+                    <!-- Quantidade Material (Cobre) -->
+                    <div style="text-align: center; border-left: 1px solid #ccc; padding-left: 40px;">
+                        <h4 style="color: #b76339;">Cobre (Matéria-Prima)</h4>
+                        <div style="display: flex; gap: 20px; align-items: baseline;">
+                            <div>
+                                <small>Volume Total</small>
+                                <h3 id="sim-qtd-cobre">0 t</h3>
+                            </div>
+                            <div>
+                                <small>Impacto Valor</small>
+                                <h3 id="sim-delta-cobre" style="color: #b76339;">0%</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quantidade Material (Aluminio) -->
+                    <div style="text-align: center; border-left: 1px solid #ccc; padding-left: 40px;">
+                        <h4 style="color: #2196f3;">Alumínio (Matéria-Prima)</h4>
+                        <div style="display: flex; gap: 20px; align-items: baseline;">
+                            <div>
+                                <small>Volume Total</small>
+                                <h3 id="sim-qtd-aluminio">0 t</h3>
+                            </div>
+                            <div>
+                                <small>Impacto Valor</small>
+                                <h3 id="sim-delta-aluminio" style="color: #2196f3;">0%</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

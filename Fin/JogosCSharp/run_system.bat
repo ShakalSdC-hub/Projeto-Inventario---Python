@@ -1,0 +1,9 @@
+@echo off
+echo Iniciando Backend IBRAC (Flask)...
+start "IBRAC Backend" cmd /k "python backend/main_flask.py"
+
+echo Aguardando Backend iniciar...
+timeout /t 5
+
+echo Iniciando Frontend IBRAC (Streamlit)...
+python -m streamlit run frontend/app.py
